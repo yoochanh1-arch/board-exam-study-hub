@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Board Exam Study Hub — UI Shell</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-alt: #f0f4f8;
+      --border: #d9e2ec;
+      --text: #102a43;
+      --text-muted: #627d98;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --success: #16a34a;
+      --strike: #9fb3c8;
+      --shadow: 0 2px 10px rgba(16, 42, 67, 0.06);
+      --radius: 12px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #273449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-soft: #1e3a5f;
+      --success: #4ade80;
+      --strike: #64748b;
+      --shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .app-shell {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    header.topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+    }
+
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    nav.tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      border: 1px solid transparent;
+      border-bottom: none;
+      border-radius: 10px 10px 0 0;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 10px 18px;
+      font-weight: 600;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--accent);
+      border-color: var(--border);
+      margin-bottom: -1px;
+    }
+
+    .panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .question-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .pill-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .pill {
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .pill.current {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .pill.answered::after {
+      content: " ✓";
+      color: var(--success);
+    }
+
+    .pill.current.answered::after {
+      color: #ffffff;
+    }
+
+    .stem-box {
+      background: var(--surface-alt);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .stem-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .hint {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin: 0 0 12px;
+    }
+
+    .choices {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .choice-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .choice-item:hover {
+      border-color: var(--accent);
+    }
+
+    .choice-item.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .choice-item.eliminated {
+      opacity: 0.5;
+      text-decoration: line-through;
+      color: var(--strike);
+      background: var(--surface-alt);
+    }
+
+    .choice-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .choice-item.selected .choice-badge {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .slot-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .slot-box {
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      background: var(--surface-alt);
+    }
+
+    .slot-box h2 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+    }
+
+    .slot-box p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Board Exam Study Hub</h1>
+        <p>Open-Source Placeholder UI Shell (No Study Content Included)</p>
+      </div>
+      <div class="controls">
+        <button type="button" id="resetBtn">Reset Progress</button>
+        <button type="button" id="themeBtn" aria-label="Toggle dark or light theme">Dark Mode</button>
+      </div>
+    </header>
+
+    <section class="progress-card" aria-label="Study progress">
+      <div class="progress-header">
+        <strong>Session Progress</strong>
+        <span id="progressText">0 / 3 completed (0%)</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="Study sections">
+      <button type="button" class="tab-btn" role="tab" id="tab-questions" aria-selected="true" aria-controls="panel-questions">
+        Questions
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tab-notes" aria-selected="false" aria-controls="panel-notes">
+        Master Note
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tab-slides" aria-selected="false" aria-controls="panel-slides">
+        Slides
+      </button>
+    </nav>
+
+    <main>
+      <!-- Questions Tab -->
+      <section id="panel-questions" class="panel active" role="tabpanel" aria-labelledby="tab-questions">
+        <div class="question-nav">
+          <div class="pill-group" id="questionPills"></div>
+          <div>
+            <button type="button" id="prevBtn">Previous</button>
+            <button type="button" id="nextBtn">Next</button>
+          </div>
+        </div>
+
+        <div class="stem-box">
+          <div class="stem-label" id="stemLabel">Sample Item 1 of 3</div>
+          <div id="stemText">Sample Question Stem</div>
+        </div>
+
+        <p class="hint">Left-click a choice to select · Right-click a choice to strike out / eliminate</p>
+        <ul class="choices" id="choiceList"></ul>
+      </section>
+
+      <!-- Master Note Tab -->
+      <section id="panel-notes" class="panel" role="tabpanel" aria-labelledby="tab-notes">
+        <div class="slot-grid">
+          <div class="slot-box">
+            <h2>Master Note Slot — Overview</h2>
+            <p>Placeholder area for your locally stored summary notes. No exam or medical content is bundled in this template.</p>
+          </div>
+          <div class="slot-box">
+            <h2>Master Note Slot — Key Table / Comparison</h2>
+            <p>Mount or inject your own local markdown/HTML notes at runtime while keeping copyrighted materials outside the repository.</p>
+          </div>
+          <div class="slot-box">
+            <h2>Master Note Slot — Self-Review Checklist</h2>
+            <p>Use this slot for personal review checkpoints or local study links.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slides Tab -->
+      <section id="panel-slides" class="panel" role="tabpanel" aria-labelledby="tab-slides">
+        <div class="slot-grid">
+          <div class="slot-box">
+            <h2>Slide Deck Slot 1</h2>
+            <p>Placeholder for local slide media served from <code>/media/</code> when <code>STUDY_MEDIA_DIR</code> is configured.</p>
+          </div>
+          <div class="slot-box">
+            <h2>Slide Deck Slot 2</h2>
+            <p>Add your own local image or slide references without committing proprietary assets to Git.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Board Exam Study Hub · Open-Source UI Framework (MIT License)
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const SAMPLE_ITEMS = [
+        {
+          id: "SAMPLE-01",
+          stem: "Sample Question Stem 1 — Replace this placeholder with your own local study prompt.",
+          choices: [
+            { key: "A", label: "Choice A — Placeholder option text" },
+            { key: "B", label: "Choice B — Placeholder option text" },
+            { key: "C", label: "Choice C — Placeholder option text" },
+            { key: "D", label: "Choice D — Placeholder option text" }
+          ]
+        },
+        {
+          id: "SAMPLE-02",
+          stem: "Sample Question Stem 2 — Use left-click to mark a choice and right-click to strike out distractors.",
+          choices: [
+            { key: "A", label: "Choice A — Placeholder option text" },
+            { key: "B", label: "Choice B — Placeholder option text" },
+            { key: "C", label: "Choice C — Placeholder option text" },
+            { key: "D", label: "Choice D — Placeholder option text" }
+          ]
+        },
+        {
+          id: "SAMPLE-03",
+          stem: "Sample Question Stem 3 — Progress bar updates automatically as sample items are answered.",
+          choices: [
+            { key: "A", label: "Choice A — Placeholder option text" },
+            { key: "B", label: "Choice B — Placeholder option text" },
+            { key: "C", label: "Choice C — Placeholder option text" },
+            { key: "D", label: "Choice D — Placeholder option text" }
+          ]
+        }
+      ];
+
+      const STORAGE_THEME_KEY = "study_hub_theme";
+      let currentIndex = 0;
+      const selectedByItem = {};
+      const eliminatedByItem = {};
+
+      const htmlEl = document.documentElement;
+      const themeBtn = document.getElementById("themeBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const progressText = document.getElementById("progressText");
+      const progressFill = document.getElementById("progressFill");
+      const questionPills = document.getElementById("questionPills");
+      const stemLabel = document.getElementById("stemLabel");
+      const stemText = document.getElementById("stemText");
+      const choiceList = document.getElementById("choiceList");
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
+      const panels = Array.from(document.querySelectorAll(".panel"));
+
+      function applyTheme(theme) {
+        const nextTheme = theme === "dark" ? "dark" : "light";
+        htmlEl.setAttribute("data-theme", nextTheme);
+        themeBtn.textContent = nextTheme === "dark" ? "Light Mode" : "Dark Mode";
+        try {
+          localStorage.setItem(STORAGE_THEME_KEY, nextTheme);
+        } catch (_) {
+          // Ignore storage restrictions
+        }
+      }
+
+      function initTheme() {
+        let saved = "light";
+        try {
+          saved = localStorage.getItem(STORAGE_THEME_KEY) || "light";
+        } catch (_) {
+          saved = "light";
+        }
+        applyTheme(saved);
+      }
+
+      function updateProgress() {
+        const total = SAMPLE_ITEMS.length;
+        const completed = Object.keys(selectedByItem).length;
+        const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+        progressText.textContent = `${completed} / ${total} completed (${pct}%)`;
+        progressFill.style.width = `${pct}%`;
+      }
+
+      function renderQuestion() {
+        const item = SAMPLE_ITEMS[currentIndex];
+        const selectedKey = selectedByItem[item.id] || null;
+        const eliminatedSet = eliminatedByItem[item.id] || new Set();
+
+        stemLabel.textContent = `${item.id} · Sample Item ${currentIndex + 1} of ${SAMPLE_ITEMS.length}`;
+        stemText.textContent = item.stem;
+
+        questionPills.innerHTML = "";
+        SAMPLE_ITEMS.forEach((q, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "pill";
+          if (idx === currentIndex) btn.classList.add("current");
+          if (selectedByItem[q.id]) btn.classList.add("answered");
+          btn.textContent = `Q${idx + 1}`;
+          btn.addEventListener("click", () => {
+            currentIndex = idx;
+            renderQuestion();
+          });
+          questionPills.appendChild(btn);
+        });
+
+        choiceList.innerHTML = "";
+        item.choices.forEach((choice) => {
+          const li = document.createElement("li");
+          li.className = "choice-item";
+          if (selectedKey === choice.key) li.classList.add("selected");
+          if (eliminatedSet.has(choice.key)) li.classList.add("eliminated");
+
+          const badge = document.createElement("span");
+          badge.className = "choice-badge";
+          badge.textContent = choice.key;
+
+          const text = document.createElement("span");
+          text.textContent = choice.label;
+
+          li.appendChild(badge);
+          li.appendChild(text);
+
+          li.addEventListener("click", () => {
+            if (eliminatedSet.has(choice.key)) {
+              eliminatedSet.delete(choice.key);
+            }
+            selectedByItem[item.id] = choice.key;
+            updateProgress();
+            renderQuestion();
+          });
+
+          li.addEventListener("contextmenu", (event) => {
+            event.preventDefault();
+            if (!eliminatedByItem[item.id]) {
+              eliminatedByItem[item.id] = new Set();
+            }
+            const setRef = eliminatedByItem[item.id];
+            if (setRef.has(choice.key)) {
+              setRef.delete(choice.key);
+            } else {
+              setRef.add(choice.key);
+              if (selectedByItem[item.id] === choice.key) {
+                delete selectedByItem[item.id];
+              }
+            }
+            updateProgress();
+            renderQuestion();
+          });
+
+          choiceList.appendChild(li);
+        });
+
+        prevBtn.disabled = currentIndex === 0;
+        nextBtn.disabled = currentIndex === SAMPLE_ITEMS.length - 1;
+      }
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("aria-controls");
+          tabButtons.forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
+          panels.forEach((p) => p.classList.toggle("active", p.id === targetId));
+        });
+      });
+
+      themeBtn.addEventListener("click", () => {
+        const current = htmlEl.getAttribute("data-theme");
+        applyTheme(current === "dark" ? "light" : "dark");
+      });
+
+      resetBtn.addEventListener("click", () => {
+        Object.keys(selectedByItem).forEach((k) => delete selectedByItem[k]);
+        Object.keys(eliminatedByItem).forEach((k) => delete eliminatedByItem[k]);
+        updateProgress();
+        renderQuestion();
+      });
+
+      prevBtn.addEventListener("click", () => {
+        if (currentIndex > 0) {
+          currentIndex -= 1;
+          renderQuestion();
+        }
+      });
+
+      nextBtn.addEventListener("click", () => {
+        if (currentIndex < SAMPLE_ITEMS.length - 1) {
+          currentIndex += 1;
+          renderQuestion();
+        }
+      });
+
+      initTheme();
+      updateProgress();
+      renderQuestion();
+    })();
+  </script>
+</body>
+</html>
